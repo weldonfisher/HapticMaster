@@ -8,6 +8,8 @@ struct ContentView: View {
     @AppStorage("systemNotificationsEnabled") private var systemNotificationsEnabled: Bool = true
     @AppStorage("notificationPattern") private var notificationPattern: String = "pulse"
     @AppStorage("allowWebHaptics") private var allowWebHaptics: Bool = true
+    @AppStorage("webServerPort") private var webServerPort: Int = 3000
+    @State private var portFieldText: String = ""
     
     // --- Data ---
     let patterns: [String: String] = [
@@ -148,7 +150,24 @@ struct ContentView: View {
                                 
                                 if allowWebHaptics {
                                     Divider().opacity(0.5)
-                                    
+
+                                    HStack {
+                                        Text("Port")
+                                            .font(.subheadline)
+                                            .foregroundStyle(.secondary)
+                                        Spacer()
+                                        TextField("3000", text: $portFieldText)
+                                            .textFieldStyle(.roundedBorder)
+                                            .frame(width: 80)
+                                            .onSubmit { applyPortChange() }
+                                    }
+
+                                    Text("Browser extension must use the same port.")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+
+                                    Divider().opacity(0.5)
+
                                     Text("Customize patterns in your browser extension.")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
@@ -205,7 +224,19 @@ struct ContentView: View {
                 .padding(.bottom, 15)
             }
         }
-        .frame(width: 340, height: 480)
+        .frame(width: 340, height: 520)
+        .onAppear { portFieldText = String(webServerPort) }
+    }
+
+    private func applyPortChange() {
+        guard let p = Int(portFieldText.trimmingCharacters(in: .whitespaces)),
+              p >= 1024, p <= 65535 else {
+            portFieldText = String(webServerPort)
+            return
+        }
+        guard p != webServerPort else { return }
+        webServerPort = p
+        WebServer.shared.restart()
     }
 }
 

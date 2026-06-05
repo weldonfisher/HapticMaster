@@ -1,15 +1,12 @@
 import Foundation
+import CoreGraphics
 
 class HapticEngine {
     static let shared = HapticEngine()
-    
-    // AppleScript command to trigger the shortcut
-    // New: Cmd+Ctrl+Opt+Shift+U (to avoid Finder 'Utilities' conflict)
-    private let triggerScript = """
-    tell application "System Events"
-        key code 32 using {command down, shift down, control down, option down}
-    end tell
-    """
+
+    // Cmd+Ctrl+Opt+Shift+U via CGEvent (avoids System Events / Automation perms)
+    private let keyCodeU: CGKeyCode = 32
+    private let modifiers: CGEventFlags = [.maskCommand, .maskShift, .maskControl, .maskAlternate]
     
     func playPattern(_ pattern: String) {
         print("Playing pattern: \(pattern)")
@@ -63,13 +60,14 @@ class HapticEngine {
     }
     
     private func trigger() {
-        // Execute AppleScript
-        var error: NSDictionary?
-        if let scriptObject = NSAppleScript(source: triggerScript) {
-            scriptObject.executeAndReturnError(&error)
-            if let error = error {
-                print("AppleScript Error: \(error)")
-            }
+        let src = CGEventSource(stateID: .hidSystemState)
+        guard let down = CGEvent(keyboardEventSource: src, virtualKey: keyCodeU, keyDown: true),
+              let up   = CGEvent(keyboardEventSource: src, virtualKey: keyCodeU, keyDown: false) else {
+            return
         }
+        down.flags = modifiers
+        up.flags = modifiers
+        down.post(tap: .cghidEventTap)
+        up.post(tap: .cghidEventTap)
     }
 }

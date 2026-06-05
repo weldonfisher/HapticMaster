@@ -2,12 +2,17 @@
 const enableExtension = document.getElementById('enableExtension');
 const hoverPattern = document.getElementById('hoverPattern');
 const clickPattern = document.getElementById('clickPattern');
+const portInput = document.getElementById('portInput');
 const connectionStatus = document.getElementById('connectionStatus');
 const statusDot = document.querySelector('.dot');
 
+let serverPort = 3000;
+
+const validatePort = (n) => (Number.isInteger(n) && n >= 1024 && n <= 65535) ? n : 3000;
+
 // Check Connection to Native App
 const checkConnection = () => {
-  fetch('http://localhost:3000')
+  fetch(`http://localhost:${serverPort}`)
     .then(res => {
       if (res.ok) {
         connectionStatus.textContent = "Connected";
@@ -27,18 +32,19 @@ const checkConnection = () => {
     });
 };
 
-// Run check immediately
-checkConnection();
-
-// Load saved settings
+// Load saved settings, then probe connection
 chrome.storage.local.get({
   enableExtension: true,
   hoverPattern: "single",
-  clickPattern: "single"
+  clickPattern: "single",
+  port: 3000
 }, (items) => {
   enableExtension.checked = items.enableExtension;
   hoverPattern.value = items.hoverPattern;
   clickPattern.value = items.clickPattern;
+  serverPort = validatePort(items.port);
+  portInput.value = serverPort;
+  checkConnection();
 });
 
 // Save settings when changed
@@ -46,13 +52,22 @@ const saveSettings = () => {
   chrome.storage.local.set({
     enableExtension: enableExtension.checked,
     hoverPattern: hoverPattern.value,
-    clickPattern: clickPattern.value
+    clickPattern: clickPattern.value,
+    port: serverPort
   });
 };
 
 enableExtension.addEventListener('change', saveSettings);
 hoverPattern.addEventListener('change', saveSettings);
 clickPattern.addEventListener('change', saveSettings);
+
+portInput.addEventListener('change', () => {
+  const parsed = parseInt(portInput.value, 10);
+  serverPort = validatePort(parsed);
+  portInput.value = serverPort;
+  saveSettings();
+  checkConnection();
+});
 
 // Test Buttons Logic
 document.getElementById('testHover').addEventListener('click', () => {

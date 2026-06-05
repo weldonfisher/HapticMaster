@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 
 # Configuration
 APP_NAME="Haptic Master"
@@ -8,8 +9,8 @@ OUTPUT_DIR="build"
 
 echo "🚀 Starting Build for $APP_NAME..."
 
-# 1. Cleanup
-rm -rf "$OUTPUT_DIR"
+# 1. Cleanup (also remove any prior bundle at the destination so the final mv succeeds)
+rm -rf "$OUTPUT_DIR" "$APP_NAME.app"
 mkdir -p "$OUTPUT_DIR"
 
 # 2. Create Icon
