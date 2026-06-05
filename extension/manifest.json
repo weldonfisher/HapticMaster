@@ -7,7 +7,7 @@
     "storage"
   ],
   "host_permissions": [
-    "http://localhost:3000/*"
+    "http://localhost:3030/*"
   ],
   "action": {
     "default_popup": "popup.html",
