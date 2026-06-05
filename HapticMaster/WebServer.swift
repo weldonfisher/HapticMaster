@@ -4,7 +4,7 @@ import Combine
 
 class WebServer: ObservableObject {
     static let shared = WebServer()
-    static let defaultPort: UInt16 = 3030
+    static let defaultPort: UInt16 = 3000
     private var listener: NWListener?
     @Published var currentPort: UInt16 = WebServer.defaultPort
 

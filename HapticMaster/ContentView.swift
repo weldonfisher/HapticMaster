@@ -8,7 +8,7 @@ struct ContentView: View {
     @AppStorage("systemNotificationsEnabled") private var systemNotificationsEnabled: Bool = true
     @AppStorage("notificationPattern") private var notificationPattern: String = "pulse"
     @AppStorage("allowWebHaptics") private var allowWebHaptics: Bool = true
-    @AppStorage("webServerPort") private var webServerPort: Int = 3030
+    @AppStorage("webServerPort") private var webServerPort: Int = 3000
     @State private var portFieldText: String = ""
     
     // --- Data ---
@@ -156,7 +156,7 @@ struct ContentView: View {
                                             .font(.subheadline)
                                             .foregroundStyle(.secondary)
                                         Spacer()
-                                        TextField("3030", text: $portFieldText)
+                                        TextField("3000", text: $portFieldText)
                                             .textFieldStyle(.roundedBorder)
                                             .frame(width: 80)
                                             .onSubmit { applyPortChange() }

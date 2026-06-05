@@ -22,7 +22,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             "allowWebHaptics": true,
             "systemNotificationsEnabled": true,
             "notificationPattern": "pulse",
-            "webServerPort": 3030
+            "webServerPort": 3000
         ])
 
         WebServer.shared.start()
