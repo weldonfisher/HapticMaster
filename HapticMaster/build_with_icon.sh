@@ -1,4 +1,7 @@
 #!/bin/bash
+# Stop at the first failing step. Without this a failed swiftc still fell
+# through to signing and installing a bundle with a stale/missing binary.
+set -euo pipefail
 
 # Configuration
 APP_NAME="Haptic Master"
@@ -80,8 +83,14 @@ swiftc -o "$OUTPUT_DIR/$APP_NAME.app/Contents/MacOS/$APP_NAME" \
 echo "✍️ Signing App..."
 codesign --force --deep --sign - "$OUTPUT_DIR/$APP_NAME.app"
 
-# 7. Move to top level
-mv "$OUTPUT_DIR/$APP_NAME.app" .
+# 7. Move to top level, replacing any previous build.
+#    A bare `mv` fails with ENOTEMPTY once "$APP_NAME.app" exists, which left
+#    the stale bundle installed while the script still reported success.
+rm -rf "./$APP_NAME.app"
+if ! mv "$OUTPUT_DIR/$APP_NAME.app" .; then
+    echo "❌ Failed to install $APP_NAME.app"
+    exit 1
+fi
 rm -rf "$OUTPUT_DIR"
 
 echo "✅ Build Complete!"
